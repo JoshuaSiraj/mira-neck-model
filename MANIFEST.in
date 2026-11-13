@@ -1,0 +1,3 @@
+include LICENSE
+include README.md
+recursive-include mira_neck/weights *.joe

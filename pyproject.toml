@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mira-neck"
+version = "0.1.0"
+description = "MIRA cervical lymph-node level segmentation for head-and-neck CT"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10,<3.13"
+authors = [{ name = "Joseph Marsilla" }]
+keywords = ["segmentation", "radiology", "head-and-neck", "lymph-node"]
+dependencies = [
+    "numpy>=1.24,<2",
+    "scipy>=1.9,<2",
+    "SimpleITK>=2.2",
+    # 2.5.x validated against bundled neck weights (see repo README / pixi history).
+    "torch>=2.5,<2.6",
+    "tqdm>=4.66",
+]
+
+[project.urls]
+Homepage = "https://github.com/jmarsil/mira"
+Repository = "https://github.com/jmarsil/mira.git"
+Documentation = "https://github.com/jmarsil/mira/blob/neck-level-only/README.md"
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+mira-neck = "mira_neck.cli:main"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+include = ["mira_neck*"]
+
+[tool.setuptools.package-data]
+mira_neck = ["weights/*.joe"]

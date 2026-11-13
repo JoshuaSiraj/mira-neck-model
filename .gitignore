@@ -1,0 +1,46 @@
+# Byte-compiled / caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Packaging / virtualenvs
+build/
+dist/
+*.egg-info/
+.eggs/
+.venv/
+venv/
+env/
+.env
+
+# Pixi / containers
+.pixi/
+.tmp_pixitainer/
+*.sif
+pixitainer.def
+*.def
+
+# Test / tooling
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# Local outputs
+dump/
+model_results/
+*.nrrd
+*.nii
+*.nii.gz
+!mira_neck/weights/**
+
+# Data
+data/
