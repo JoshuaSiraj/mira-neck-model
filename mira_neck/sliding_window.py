@@ -15,6 +15,7 @@ def sliding_window_inference(
     batch: bool = False,
     aggressive: bool = False,
     show_progress: bool = True,
+    fast: bool = False,
 ) -> torch.Tensor:
     """Run overlapping window inference and average logits.
 
@@ -26,6 +27,9 @@ def sliding_window_inference(
         batch: If True, keep the batch dimension when calling the model.
         aggressive: Use a denser set of window positions.
         show_progress: Show a tqdm progress bar over window positions.
+        fast: Drop the middle depth window when the first and last windows already
+            cover the whole depth (volumes up to 2x the patch depth). About 1/3 fewer
+            forward passes; changes results slightly in the overlap region.
     """
     if image.dim() < 5:
         image = image.unsqueeze(0)
@@ -65,21 +69,30 @@ def sliding_window_inference(
             (volume_depth // 2 - depth_patch // 2, volume_depth // 2 + depth_patch // 2),
             (volume_depth - depth_patch, volume_depth),
         ]
+        if fast and volume_depth <= 2 * depth_patch:
+            depth_ranges = [depth_ranges[0], depth_ranges[2]]
         height_ranges = [(0, height_patch), (volume_height - height_patch, volume_height)]
         width_ranges = [(0, width_patch), (volume_width - width_patch, volume_width)]
 
-    window_positions = [
-        (z0, z1, y0, y1, x0, x1)
-        for z0, z1 in depth_ranges
-        for y0, y1 in height_ranges
-        for x0, x1 in width_ranges
-    ]
+    # Identical positions (e.g. all three depth windows when depth == patch depth)
+    # contribute the same logits to an average, so evaluating them once is exact.
+    window_positions = list(
+        dict.fromkeys(
+            (z0, z1, y0, y1, x0, x1)
+            for z0, z1 in depth_ranges
+            for y0, y1 in height_ranges
+            for x0, x1 in width_ranges
+        )
+    )
 
     logits_sum = torch.zeros(
         (channels_per_window, num_classes, volume_depth, volume_height, volume_width),
         device=image.device,
     )
-    overlap_counts = torch.zeros_like(logits_sum)
+    # One channel is enough: every class gets the same count at a given voxel.
+    overlap_counts = torch.zeros(
+        (1, 1, volume_depth, volume_height, volume_width), device=image.device
+    )
 
     progress = tqdm(window_positions, desc="Sliding window", unit="win", disable=not show_progress)
 
@@ -100,6 +113,13 @@ def sliding_window_inference(
             patch_logits = model(patch.to(image.device))
             logits_sum[:, :, z_start:z_end, y_start:y_end, x_start:x_end] += patch_logits
             overlap_counts[:, :, z_start:z_end, y_start:y_end, x_start:x_end] += 1
+            del patch_logits
             progress.set_postfix_str("ok")
 
-    return logits_sum / overlap_counts
+    if not torch.all(overlap_counts > 0):
+        raise RuntimeError(
+            "Sliding window left voxels uncovered; the cropped volume is smaller than the "
+            f"{window_size[1:]} network patch."
+        )
+
+    return logits_sum.div_(overlap_counts)

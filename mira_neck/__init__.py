@@ -5,7 +5,7 @@ for segmenting 13 neck levels from a head-and-neck CT (see ``NECK_LEVEL_LABELS``
 
 Install from GitHub::
 
-    pip install "mira-neck @ git+https://github.com/jmarsil/mira.git@neck-level-only"
+    pip install "mira-neck @ git+https://github.com/JoshuaSiraj/mira-neck-model@v0.1.1"
 
 Typical library usage::
 
@@ -33,11 +33,13 @@ Attributes:
 """
 
 from mira_neck.api import segment_ct
+from mira_neck.geometry import InvalidInputError
 from mira_neck.inference import default_weights_path, load_model, run_inference
 from mira_neck.io import read_image, save_label_masks
 from mira_neck.labels import NECK_LEVEL_LABELS, NUM_CLASSES
 
 __all__ = [
+    "InvalidInputError",
     "NECK_LEVEL_LABELS",
     "NUM_CLASSES",
     "default_weights_path",
@@ -47,4 +49,4 @@ __all__ = [
     "save_label_masks",
     "segment_ct",
 ]
-__version__ = "0.1.0"
+__version__ = "0.1.1"

@@ -1,0 +1,16 @@
+.git
+.pixi
+.pytest_cache
+.mypy_cache
+.ruff_cache
+**/__pycache__
+**/*.pyc
+*.sif
+*.def
+data
+out
+dump
+model_results
+*.nrrd
+*.nii
+*.nii.gz

@@ -4,15 +4,15 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mira-neck"
-version = "0.1.0"
+version = "0.1.1"
 description = "MIRA cervical lymph-node level segmentation for head-and-neck CT"
 readme = "README.md"
 license = { file = "LICENSE" }
-requires-python = ">=3.10,<3.13"
+requires-python = ">=3.10,<3.14"
 authors = [{ name = "Joseph Marsilla" }]
 keywords = ["segmentation", "radiology", "head-and-neck", "lymph-node"]
 dependencies = [
-    "numpy>=1.24,<2",
+    "numpy>=1.24",
     "scipy>=1.9,<2",
     "SimpleITK>=2.2",
     # 2.5.x validated against bundled neck weights (see repo README / pixi history).
@@ -21,15 +21,17 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/jmarsil/mira"
-Repository = "https://github.com/jmarsil/mira.git"
-Documentation = "https://github.com/jmarsil/mira/blob/neck-level-only/README.md"
+Homepage = "https://github.com/JoshuaSiraj/mira-neck-model"
+Repository = "https://github.com/JoshuaSiraj/mira-neck-model.git"
+Upstream = "https://github.com/jmarsil/mira"
 
 [project.optional-dependencies]
-dev = ["pytest>=8"]
+dev = ["pytest>=8", "mcp>=2.3,<3"]
+mcp = ["mcp>=2.3,<3"]
 
 [project.scripts]
 mira-neck = "mira_neck.cli:main"
+mira-neck-mcp = "mira_neck.mcp_server:main"
 
 [tool.setuptools]
 include-package-data = true
@@ -39,3 +41,9 @@ include = ["mira_neck*"]
 
 [tool.setuptools.package-data]
 mira_neck = ["weights/*.joe"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]
+addopts = "-m 'not slow'"
+markers = ["slow: runs the real network on CPU (minutes)"]

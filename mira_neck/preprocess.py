@@ -49,8 +49,12 @@ def center_crop_xy(
     else:
         _, com_y, com_x = center_of_mass
 
-    start_x = max(int(com_x) - (crop_size // 2) - 1, 1)
-    start_y = max(int(com_y) - (crop_size // 2) - 1, 1)
+    # Offsets reproduce the original MIRA recipe (`- 1` and a lower bound of 1); the
+    # upper clamp keeps the crop inside the image for off-centre patients, which
+    # previously produced a truncated crop and a shape error.
+    _, height, width = array.shape
+    start_x = min(max(int(com_x) - (crop_size // 2) - 1, 1), max(width - crop_size, 0))
+    start_y = min(max(int(com_y) - (crop_size // 2) - 1, 1), max(height - crop_size, 0))
     cropped = array[:, start_y : start_y + crop_size, start_x : start_x + crop_size]
     return cropped, (start_y, start_x)
 

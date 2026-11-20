@@ -32,14 +32,17 @@ def segment_ct(
         series_id: ``SeriesInstanceUID`` to select when ``input_path`` is a DICOM
             directory with multiple series.
         **infer_kwargs: Keyword arguments forwarded to ``run_inference`` (e.g.
-            ``weights_path``, ``device``, ``debug``, ``enforce_ib_ii``,
-            ``center_of_mass``).
+            ``weights_path``, ``device``, ``model``, ``debug``, ``enforce_ib_ii``,
+            ``center_of_mass``, ``resample_to_training_spacing``, ``fast``,
+            ``num_threads``).
 
     Returns:
         Dict mapping level names (e.g. ``"LEVEL_II_RT"``) to binary SimpleITK images.
 
     Raises:
         FileNotFoundError: If the input path or weights file cannot be found.
+        mira_neck.geometry.InvalidInputError: If the CT fails input validation
+            (not 3D, not HU, smaller than the 224x224 field of view, ...).
         TypeError: If inference returns something other than per-label masks.
     """
     ct_image = read_image(input_path, series_id=series_id)

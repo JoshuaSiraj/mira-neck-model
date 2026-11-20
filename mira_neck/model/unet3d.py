@@ -73,7 +73,8 @@ class UNet3D(nn.Module):
             encoder_features.insert(0, x)
         encoder_features = encoder_features[1:]
 
-        for decoder, skip in zip(self.decoders, encoder_features):
-            x = decoder(skip, x)
+        # Pop skips as they are consumed so full-resolution features are freed early.
+        for decoder in self.decoders:
+            x = decoder(encoder_features.pop(0), x)
 
         return self.final_conv(x)
