@@ -45,7 +45,8 @@ RUN if [ -n "${TORCH_INDEX_URL}" ]; then \
     && chmod a+rx "$(command -v mira-neck-mcp)"
 
 # cwd must be writable when the root filesystem is read-only. The harness
-# mounts a tmpfs on /tmp and the case folder at its host path.
+# mounts a tmpfs on /tmp and the session workspaces at their host path.
+# The case folder is not mounted.
 WORKDIR /tmp
 
 ENTRYPOINT ["mira-neck-mcp"]

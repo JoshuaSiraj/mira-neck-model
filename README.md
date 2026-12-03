@@ -196,7 +196,7 @@ docker build -t mira-neck-mcp:0.1.1-cu124 \
   .
 ```
 
-MedDataOS starts the container with no network, a read-only root, and the case folder mounted at the same absolute path as on the host. Register the tag you built (the package version). For this tree that is `mira-neck-mcp:0.1.1`:
+MedDataOS starts the container with no network and a read-only root. The only writable mount is the session workspaces directory, at the same absolute path as on the host. The case folder is not mounted: the harness passes NIfTI it has already written into the workspace. Register the tag you built (the package version). For this tree that is `mira-neck-mcp:0.1.1`:
 
 ```bash
 pixi run mcp add mira-neck --image mira-neck-mcp:0.1.1 --evidence derived --skill dicom --timeout 1200
